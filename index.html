@@ -1304,7 +1304,13 @@ const TERR=new THREE.Group(); G.base.add(TERR);
 prism(TERR,OUT,Z.b1,0,C.wall,{holes:[IN],drop:{max:true}});                                   // retaining wall, full height (basement stage)
 // v59: up to the basement stage a copy capped just under the lower ground floor (LG) closes the view down the stairwells and the pati
 // without any of its thickness showing above a ground-floor floor
-const TERR_LOW=new THREE.Group(); G.base.add(TERR_LOW); prism(TERR_LOW,OUT,Z.b1,LG-0.03,C.wall,{holes:[IN],drop:{max:true}});                                   // retaining wall
+// v60: at escala 2 the basement wall line sits inside the stairwell, beside the flight; there this copy follows the shaft's west wall instead
+// (its faces flush with the ground-floor shaft wall), so nothing rises next to the stair and the shaft wall reads as one face down to the basement
+const oxW=y=>{const p=OUT[OUT.length-1], q=OUT[0]; return p[0]+(q[0]-p[0])*(y-p[1])/(q[1]-p[1]);};
+const IN_L=IN.concat([[xi(1672.55),1672.55],[3009.475,1672.55],[3009.475,1667.96],[xi(1667.96),1667.96]]);
+const OUT_L=OUT.concat([[oxW(1672.7),1672.7],[3009.325,1672.7],[3009.325,1667.81],[oxW(1667.81),1667.81]]);
+const TERR_LOW=new THREE.Group(); G.base.add(TERR_LOW); prism(TERR_LOW,OUT_L,Z.b1,LG-0.03,C.wall,{holes:[IN_L],drop:{max:true}});
+TERR_LOW.add(new THREE.Group()); prism(TERR_LOW,[[3009.45,1667.9],[3010.4,1667.9],[3010.4,1672.6],[3009.45,1672.6]],Z.b0,Z.b1,C.floor,{edges:false});   // basement floor up to that wall                                   // retaining wall
 prism(TERR,[[3009.15,1666.15],[xe(1666.15)+0.3,1666.15],[xe(1712.3)+0.3,1712.3],[3011.65,1712.3],[3011.65,1702.5],[3009.15,1666.7]],-0.4,0,C.ground,{holes:[OUT],edges:false});   // ground up to the wall
 TERR.visible=false;
 const BH={ext:false};
@@ -1555,7 +1561,8 @@ function shaft(poly,gaps,lv){ // walls on both levels (lv: only these groups); g
 })();
 // escala 1 (square well stair by the emergency exit, 22 risers; top landing at the SW corner, door to the vestibule)
 (function(){const h=(LG-Z.b1)/22, z=k=>Z.b1+k*h, X0=3019.55, X1=3021.75, Y0=1699.95, Y1=1703.7, wx0=3020.4, wx1=3021.1, wy0=1700.9, wy1=1702.7;
-  shaft([[3019.4,1699.8],[xe(1699.8)-0.225,1699.8],[xe(1703.85)-0.225,1703.85],[3019.4,1703.85]],   // v20: east wall inside the facade (it stuck out of it)
+  shaft([[3019.4,1699.8],[xe(1699.8)-0.225,1699.8],[xe(1703.825)-0.225,1703.825],[3019.4,1703.825]],   // v60: stair | toilets wall face flush with the basement wall (1703.75)
+     // v20: east wall inside the facade (it stuck out of it)
    [[3,2.95,3.95,G.ground]],[G.ground]);   // v25: basement walls drawn separately (lobby + door at x 3018)
   for(let k=0;k<6;k++) tread(X0+k*0.28,X0+(k+1)*0.28,Y0,wy0,z(k+1));               // 1-6 east
   tread(X0+6*0.28,X1,Y0,wy0,z(6));                                                // SE landing
@@ -1813,7 +1820,7 @@ for(const k of ['top','ground']){const ro=k==='ground'?1:3, list=[];
     if(o.isMesh&&o.material.userData.base>=1){let t;
       if(o.isInstancedMesh){t=new THREE.InstancedMesh(o.geometry,depthMat,o.count); t.instanceMatrix=o.instanceMatrix;} else t=new THREE.Mesh(o.geometry,depthMat);
       t.renderOrder=ro; t.visible=false; t.castShadow=false; t.receiveShadow=false; t.userData.twin=true; o.add(t); twins[k].push(t);}});}
-let stageNow=0;
+let stageNow=0; window.__dbg={camera,controls,scene,G};
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 const GHOST=0.16;   // v43: fainter (was 0.3)
     // opacity of a lifted layer: it reads as separated but doesn't hide what is below

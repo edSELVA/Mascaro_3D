@@ -1301,7 +1301,10 @@ function offPoly(poly,d){const n=poly.length; return poly.map((p,i)=>{const a=po
   let mx=n1[0]+n2[0], my=n1[1]+n2[1]; const l=Math.hypot(mx,my); mx/=l; my/=l; const k=d/(mx*n1[0]+my*n1[1]); return [p[0]+mx*k,p[1]+my*k];});}
 const OUT=offPoly(IN,0.4);
 const TERR=new THREE.Group(); G.base.add(TERR);
-prism(G.base,OUT,Z.b1,0,C.wall,{holes:[IN],drop:{max:true}});   // v58: always shown (seen down the stairwells and the pati from the ground floor)                                   // retaining wall
+prism(TERR,OUT,Z.b1,0,C.wall,{holes:[IN],drop:{max:true}});                                   // retaining wall, full height (basement stage)
+// v59: up to the basement stage a copy capped just under the lower ground floor (LG) closes the view down the stairwells and the pati
+// without any of its thickness showing above a ground-floor floor
+const TERR_LOW=new THREE.Group(); G.base.add(TERR_LOW); prism(TERR_LOW,OUT,Z.b1,LG-0.03,C.wall,{holes:[IN],drop:{max:true}});                                   // retaining wall
 prism(TERR,[[3009.15,1666.15],[xe(1666.15)+0.3,1666.15],[xe(1712.3)+0.3,1712.3],[3011.65,1712.3],[3011.65,1702.5],[3009.15,1666.7]],-0.4,0,C.ground,{holes:[OUT],edges:false});   // ground up to the wall
 TERR.visible=false;
 const BH={ext:false};
@@ -1820,7 +1823,7 @@ function fade(k,op){twins[k].forEach(t=>t.visible=op<0.99); fadeMats[k].forEach(
   if(m.userData.line){if(!m.userData.col) m.userData.col=m.color.clone(); m.color.copy(m.userData.col).lerp(WHITE,clamp01((1-op)/(1-GHOST)));}   // v52: white outlines when lifted
   // v15: a lifted layer becomes a flat, self-lit veil, so its own shading doesn't read as a shadow on what is below
   if(m.emissive){if(!m.userData.col) m.userData.col=m.color.clone(); m.emissive.copy(m.userData.col).multiplyScalar(0.5*(1-op));}});}
-function applyStage(s){stageNow=s; window.__ov&&window.__ov(s); TERR.visible=s>1.001; const i=Math.min(Math.floor(s),1), f=s-i, j=i+1;
+function applyStage(s){stageNow=s; window.__ov&&window.__ov(s); TERR.visible=s>1.001; TERR_LOW.visible=!TERR.visible; const i=Math.min(Math.floor(s),1), f=s-i, j=i+1;
   for(const k of ['ground','top']){const a=LIFT[k][i], b=LIFT[k][j]; G[k].position.y=a+(b-a)*f;}
   // each layer fades as it rises and stops casting shadows once it leaves its resting place
   const opT=1-(1-GHOST)*clamp01(s)-0.06*clamp01(s-1), opG=1-(1-GHOST)*clamp01(s-1);

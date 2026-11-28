@@ -17,6 +17,7 @@ button.on{background:var(--on);color:#fff;border-color:var(--on)}
 #hint{display:none}}
 #view canvas{touch-action:none;display:block}
 #picB{font-family:Georgia,serif;font-weight:700;font-style:italic;min-width:38px}
+body:not(.lvl) #picB{opacity:.4}
 #ui .sm{display:none}
 #title{position:fixed;left:18px;top:14px;line-height:1.2;pointer-events:none}
 #title b{display:block;font-size:17px;font-weight:650;letter-spacing:-.01em}
@@ -1441,6 +1442,13 @@ for(let i=0;i<exW.length;i++){const a=exW[i], b=exW[(i+1)%exW.length];
     [2990.4,2991.36,2984.9+m,2990.4],[2991.76,2992.73,2992.73,2998.1-m],[3003.6,3004.56,2998.1+m,3003.6],[3004.96,3005.93,3005.93,3012.2-m]].map(u=>u.map(x=>x-X0));
   wallG(G.ground,[X0,1658.0],[3012.2,1658.0],0.15,Z.g1,Z.ceil,U);})();   // v34: glass doors (DXF) + glazing to the corridor along each classroom
 [2958.4,2965.2,2971.7,2978.3,2984.9,2991.5,2998.1,3004.8,3012.2].forEach(x=>wall(G.ground,[x,1658.0],[x,1666.3],0.15,Z.g1,Z.ceil));
+// v46: folding acoustic panel partitions (aules 01|02, 03|04, 05|06 and 11|12): same solid, with vertical joints on both faces,
+// equal panels as close as possible to 1.20 m
+function panelJoints(group,a,b,t,z0,z1){const L=Math.hypot(b[0]-a[0],b[1]-a[1]), ux=(b[0]-a[0])/L, uy=(b[1]-a[1])/L, n=Math.max(1,Math.round(L/1.2)), v=[];
+  for(let i=1;i<n;i++) for(const sd of [-1,1]){const d=sd*(t/2+0.004), x=a[0]+ux*L*i/n+uy*d, y=a[1]+uy*L*i/n-ux*d;
+    v.push(x-CX,z0,-(y-CY), x-CX,z1,-(y-CY));}
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(v,3)); group.add(new THREE.LineSegments(g,edgeM));}
+[2971.7,2984.9,2998.1].forEach(x=>panelJoints(G.ground,[x,1658.075],[x,1666.15],0.15,Z.g1,CUT));
 // wing: corridor wall + cross walls
 wall(G.ground,[xw(1675.6),1675.6],[xw(1682.9),1682.9],0.15,LG,ZL);   // v12: open between the foot of the 6 steps and the longitudinal corridor
 // v12: classroom walls return to the inner-pati glass on both sides of the pati recess
@@ -1451,6 +1459,7 @@ wall(G.ground,[xw(1675.6),1675.6],[xw(1682.9),1682.9],0.15,LG,ZL);   // v12: ope
 // v18: aula 8 door on the 1675.6 wall (x 3012.1-3013.0, DXF)
 wallG(G.ground,[xw(1675.6),1675.6],[xe(1675.6),1675.6],0.15,LG,ZL,[[3012.1,3013.0,3013.0,3014.0].map(x=>x-xw(1675.6))],{ext:false});   // v34: glass door + small glazing up to the lab wall
 wall(G.ground,[xw(1692.3),1692.3],[xe(1692.3),1692.3],0.15,LG,ZL,{ext:false});
+panelJoints(G.ground,[xw(1692.3)+0.075,1692.3],[xe(1692.3)-0.25,1692.3],0.15,LG,ZL);   // v46: aula 11 | aula 12 panel partition
 // v19: aula taller 1 north side: sink niche back wall (y 1700.77) up to x 3017.35, then one straight blind line on the stair's south face
 wall(G.ground,[xw(1700.77),1700.77],[3017.35,1700.77],0.15,LG,ZL,{ext:false});
 wall(G.ground,[3017.35,1700.77],[3017.35,1699.8],0.12,LG,ZL);
@@ -1959,14 +1968,14 @@ const c=document.createElement('canvas'); c.width=M.w; c.height=M.h; const g=c.g
   const TEX={}; const PICTOS=[]; let SHOWP=false;   // v44: pictograms only after the 'i' button
   const pb=document.getElementById('picB'); pb.onclick=()=>{SHOWP=!SHOWP; pb.classList.toggle('on',SHOWP); window.__ov(stageNow);};
   const PIC=[   // [level, kind, x, y, label]
-    [1,'entry',2956.2,1652.9],[1,'info',2955.3,1661.3],[1,'lift',2955.6,1665.0],
-    [1,'stairs',3010.7,1671.2],[1,'lift',3013.55,1669.7],[1,'stairs',3020.7,1701.6],
+    [1,'entry',2956.2,1652.9],[1,'info',2955.3,1661.3],[1,'lift',2954.3,1665.4,Z.g1],   // v46: lift symbols on the door faces
+    [1,'stairs',3010.7,1671.2],[1,'lift',3013.55,1668.45,Z.g1],[1,'lift',3013.55,1671.05,LG],[1,'stairs',3020.7,1701.6],
     [1,'wc',3018.0,1657.4],[1,'wc',3021.0,1705.4],
     [1,'exit',3009.6,1652.3],[1,'exit',3017.3,1711.4],
-    [2,'stairs',3019.6,1701.3],[2,'stairs',3010.7,1671.2],[2,'lift',3013.55,1669.7]];
-  PIC.forEach(([L,k,x,y])=>{const m=new THREE.SpriteMaterial({map:TEX[k]||(TEX[k]=icon(k)),depthTest:false,transparent:true,sizeAttenuation:false});
+    [2,'stairs',3019.6,1701.3],[2,'stairs',3010.7,1671.2],[2,'lift',3013.6,1671.1]];
+  PIC.forEach(([L,k,x,y,fz])=>{const m=new THREE.SpriteMaterial({map:TEX[k]||(TEX[k]=icon(k)),depthTest:false,transparent:true,sizeAttenuation:false});
     const s=new THREE.Sprite(m); s.scale.set(0.02,0.02,1); s.renderOrder=20; s.userData.noPick=true;
-    s.position.set(x-CX,(L===2?Z.b1:(y>1666.3&&x>3014?LG:Z.g1))+1.8,-(y-CY)); s.userData.L=L; s.visible=false; LV[L].group.add(s); PICTOS.push(s);});
+    s.position.set(x-CX,(fz!==undefined?fz:L===2?Z.b1:(y>1666.3&&x>3014?LG:Z.g1))+1.8,-(y-CY)); s.userData.L=L; s.visible=false; LV[L].group.add(s); PICTOS.push(s);});
   // in 2D (orthographic) a non-attenuated sprite is sized in world units: keep it the same size on screen
   window.__ovFrame=function(){const k=mode2D?0.026*(ortho.top-ortho.bottom)/ortho.zoom:0.02; PICTOS.forEach(p=>p.scale.set(k,k,1));};
   // ---- soft shadow of the lifted ground floor on the site (basement stage), with the basement hole kept clear
@@ -1978,8 +1987,9 @@ const c=document.createElement('canvas'); c.width=M.w; c.height=M.h; const g=c.g
     m.rotation.x=-Math.PI/2; m.position.set((x0+x1)/2-CX,0.03,-((y0+y1)/2-CY)); m.userData.noPick=true; m.renderOrder=1; G.base.add(m); return m;})();
   // ---- per-frame state of the overlays
   window.__ov=function(s){const near=L=>clamp01(1-Math.abs(s-L)*4);
+    if(s<0.5&&SHOWP){SHOWP=false; const b=document.getElementById('picB'); b&&b.classList.remove('on');}   // v46: info off on the building view
     for(const L of [1,2]){const o=near(L); (LV[L].tint||[]).forEach(m=>{m.visible=o>0.01; m.material.opacity=o;});}
-    PICTOS.forEach(p=>{const o=SHOWP?(p.userData.L===1?Math.max(near(0),near(1)):near(2)):0; p.visible=o>0.01; p.material.opacity=o;});
+    PICTOS.forEach(p=>{const o=SHOWP?near(p.userData.L):0; p.visible=o>0.01; p.material.opacity=o;});
     SH.visible=false;   // v44: layer shadow removed (user)
     if(Math.abs(s-Math.round(s))>0.02) select(0,0);
     document.body.classList.toggle('lvl',near(1)>0.5||near(2)>0.5);};

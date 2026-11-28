@@ -5,7 +5,7 @@
 :root{--bg:#416872;--ink:#2b3137;--mute:#7b848d;--btn:#ffffff;--on:#2b3137}
 html,body{margin:0;height:100%;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;color:var(--ink);overflow:hidden}
 #view{position:fixed;inset:0}
-#bar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;max-width:calc(100vw - 16px)}
+#bar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 16px)}#ui{flex-wrap:nowrap!important}
 #ui{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:8px;background:rgba(255,255,255,.82);backdrop-filter:blur(8px);border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.08)}
 button{font:inherit;font-size:14px;border:1px solid #d9dde2;background:var(--btn);color:var(--ink);padding:9px 14px;border-radius:10px;cursor:pointer;white-space:nowrap}
 button:hover{border-color:#aab2ba}
@@ -1304,13 +1304,9 @@ const TERR=new THREE.Group(); G.base.add(TERR);
 prism(TERR,OUT,Z.b1,0,C.wall,{holes:[IN],drop:{max:true}});                                   // retaining wall, full height (basement stage)
 // v59: up to the basement stage a copy capped just under the lower ground floor (LG) closes the view down the stairwells and the pati
 // without any of its thickness showing above a ground-floor floor
-// v60: at escala 2 the basement wall line sits inside the stairwell, beside the flight; there this copy follows the shaft's west wall instead
-// (its faces flush with the ground-floor shaft wall), so nothing rises next to the stair and the shaft wall reads as one face down to the basement
-const oxW=y=>{const p=OUT[OUT.length-1], q=OUT[0]; return p[0]+(q[0]-p[0])*(y-p[1])/(q[1]-p[1]);};
-const IN_L=IN.concat([[xi(1672.55),1672.55],[3009.475,1672.55],[3009.475,1667.96],[xi(1667.96),1667.96]]);
-const OUT_L=OUT.concat([[oxW(1672.7),1672.7],[3009.325,1672.7],[3009.325,1667.81],[oxW(1667.81),1667.81]]);
-const TERR_LOW=new THREE.Group(); G.base.add(TERR_LOW); prism(TERR_LOW,OUT_L,Z.b1,LG-0.03,C.wall,{holes:[IN_L],drop:{max:true}});
-TERR_LOW.add(new THREE.Group()); prism(TERR_LOW,[[3009.45,1667.9],[3010.4,1667.9],[3010.4,1672.6],[3009.45,1672.6]],Z.b0,Z.b1,C.floor,{edges:false});   // basement floor up to that wall                                   // retaining wall
+// v61: up to the basement stage the retaining wall is a ledge exactly at the lower ground-floor level (LG), the stair rests on it
+const TERR_LOW=new THREE.Group(); G.base.add(TERR_LOW); prism(TERR_LOW,OUT,Z.b1,LG-0.004,C.wall,{holes:[IN],drop:{max:true}});
+prism(TERR_LOW,[[3009.45,1667.96],[xi(1667.96)-0.2,1667.96],[xi(1672.55)-0.2,1672.55],[3009.45,1672.55]],Z.b1,LG-0.004,C.wall,{edges:false});   // the ledge reaches the shaft's west wall (no gap)                                   // retaining wall
 prism(TERR,[[3009.15,1666.15],[xe(1666.15)+0.3,1666.15],[xe(1712.3)+0.3,1712.3],[3011.65,1712.3],[3011.65,1702.5],[3009.15,1666.7]],-0.4,0,C.ground,{holes:[OUT],edges:false});   // ground up to the wall
 TERR.visible=false;
 const BH={ext:false};
@@ -1558,6 +1554,12 @@ function shaft(poly,gaps,lv){ // walls on both levels (lv: only these groups); g
   for(let k=1;k<=10;k++) tread(3011.38,3012.62,1671.0-k*tw,1671.0-(k-1)*tw,Z.b1+k*h); // 1-10
   box(G.base,3010.1,3012.62,1666.75,1668.0,Z.b1+11*h-0.3,Z.b1+11*h,STEP_C);          // landing (11)
   for(let j=12;j<=20;j++) tread(3010.1,3011.22,1668.0+(j-12)*tw,1668.0+(j-11)*tw,Z.b1+j*h);   // 12-20, riser 21 reaches the top landing
+  // v61: raked wall between the flights (east side of 12-20): its top follows the stair pitch and stops level with the floor (LG)
+  (function(){const y0=1668.0, zA=Z.b1+12*h, yT=y0+9*tw, x0=3011.22, x1=3011.38;   // stair line: landing 11 at y0, floor level LG at yT
+    const sh=new THREE.Shape([new THREE.Vector2(y0,Z.b1),new THREE.Vector2(yT,Z.b1),new THREE.Vector2(y0,zA)]);
+    const g=new THREE.ExtrudeGeometry(sh,{depth:x1-x0,bevelEnabled:false});
+    const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:C.wall,side:THREE.DoubleSide})); m.matrixAutoUpdate=false;
+    m.matrix.set(0,0,1,x0-CX, 0,1,0,0, -1,0,0,CY, 0,0,0,1); m.castShadow=m.receiveShadow=true; G.base.add(m); addEdges(m,20);})();
 })();
 // escala 1 (square well stair by the emergency exit, 22 risers; top landing at the SW corner, door to the vestibule)
 (function(){const h=(LG-Z.b1)/22, z=k=>Z.b1+k*h, X0=3019.55, X1=3021.75, Y0=1699.95, Y1=1703.7, wx0=3020.4, wx1=3021.1, wy0=1700.9, wy1=1702.7;
@@ -1914,13 +1916,13 @@ controls2.listenToKeyEvents(window);
 const PLAN_C=new THREE.Vector3(-18,0,-3);
 function fitOrtho(){const a=W()/H(), hh=Math.max(44,64/a); ortho.left=-hh*a; ortho.right=hh*a; ortho.top=hh; ortho.bottom=-hh; ortho.updateProjectionMatrix();}
 let mode2D=false;
-function set2D(on){mode2D=on&&(Math.round(to)===1||Math.round(to)===2);
+function set2D(on){mode2D=!!on;   // v61: 2D on every view (Edifici = plan of the roofs)
   if(mode2D){auto=false; setAuto(); camFrom=null; cur=to; from=to; applyStage(cur);
-    const lv=Math.round(to); G.top.visible=false; G.ground.visible=lv===1;
+    const lv=Math.round(to); G.top.visible=lv===0; G.ground.visible=lv<=1;
     fitOrtho(); ortho.zoom=1; ortho.position.set(PLAN_C.x,300,PLAN_C.z); ortho.up.set(0,0,-1); controls2.target.copy(PLAN_C); ortho.lookAt(PLAN_C); controls2.update();}
   else {G.top.visible=true; G.ground.visible=true;}
   sun.castShadow=!mode2D; controls.enabled=!mode2D; controls2.enabled=mode2D; syncDim();}
-function syncDim(){const lv=Math.round(to), show=!auto&&(lv===1||lv===2)&&(cur===to||mode2D);
+function syncDim(){const lv=Math.round(to), show=!auto&&(cur===to||mode2D);
   document.getElementById('dim').style.display=show?'flex':'none';
   document.querySelectorAll('[data-dim]').forEach(b=>b.classList.toggle('on',(b.dataset.dim==='2')===mode2D));}
 document.querySelectorAll('[data-dim]').forEach(b=>b.onclick=()=>{if((b.dataset.dim==='2')!==mode2D){whoosh(0.9);} set2D(b.dataset.dim==='2');});
@@ -1933,7 +1935,7 @@ function loop(){requestAnimationFrame(loop); syncDim(); const now=performance.no
   controls.update(); renderer.render(scene,camera);}
 if(!window.NO_LOOP) loop();
 
-function goStage(s){whoosh(1.5); auto=false; setAuto(); const was2D=mode2D; if(was2D) set2D(false); go(s); if(was2D&&s>0){set2D(true);}}
+function goStage(s){whoosh(1.5); auto=false; setAuto(); const was2D=mode2D; if(was2D) set2D(false); go(s); if(was2D){set2D(true);}}
 document.querySelectorAll('[data-stage]').forEach(b=>b.onclick=()=>goStage(+b.dataset.stage));
 const playB=document.getElementById('play');
 function setAuto(){const sm=innerWidth<=600; playB.classList.toggle('on',auto); playB.textContent=auto?(sm?'❚❚':'❚❚ Atura'):(sm?'▶':'▶ Animació');}

@@ -22,7 +22,7 @@ body:not(.lvl) #picB{opacity:.4}
 #ui .sm{display:none}
 #title{position:fixed;left:16px;top:16px;line-height:1.2;pointer-events:none;display:flex;flex-direction:column;align-items:flex-start;background:rgba(255,255,255,.9);border-radius:14px;padding:12px 16px 14px;box-shadow:0 4px 18px rgba(0,0,0,.12)}
 #title b{display:block;font-size:24px;font-weight:700;letter-spacing:-.015em}
-#title b{white-space:nowrap;display:block;font-size:24px}#title .lgs{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:10px}#title img{display:block}#title .lg1{height:56px}#title .lg2{height:34px;margin-left:-2px}
+#title b{white-space:nowrap;display:block;font-size:24px}#title .lgs{display:flex;flex-direction:column;align-items:flex-start;gap:16px;margin-top:10px}#title img{display:block}#title .lg1{height:56px}#title .lg2{height:34px;margin-left:7px}
 #helpB{flex:none;width:44px;height:44px;padding:0;border-radius:50%;font-size:17px;font-weight:650;background:rgba(255,255,255,.92);border:none;box-shadow:0 4px 18px rgba(0,0,0,.12)}
 #help{position:fixed;left:50%;transform:translateX(-50%);bottom:92px;width:300px;max-width:calc(100vw - 32px);box-sizing:border-box;font-size:13px;line-height:1.55;background:rgba(255,255,255,.95);border-radius:12px;padding:12px 14px;box-shadow:0 4px 18px rgba(0,0,0,.1);display:none}
 #help.show{display:block}#help b{font-weight:600}
@@ -32,13 +32,13 @@ body.lvl #legend{display:flex}
 #legend span{display:flex;align-items:center;gap:8px}#legend i{width:14px;height:14px;border-radius:4px;border:1px solid rgba(0,0,0,.08)}
 #card{position:fixed;right:16px;top:76px;width:300px;max-width:calc(100vw - 32px);background:rgba(255,255,255,.42);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.12);padding:16px 18px 18px;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s,transform .2s;border-top:4px solid #7c1231}
 #card.show{opacity:1;transform:none;pointer-events:auto}
-#cLevel{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
-#cName{font-size:20px;font-weight:650;margin:4px 0 8px;letter-spacing:-.01em}#cName .area{font-size:15px;font-weight:400;color:#4a535c;margin-left:10px;letter-spacing:0}
+#cMeta{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-right:2px;font-size:13px;font-weight:500;color:#2b3137;padding-bottom:8px;border-bottom:1px solid rgba(43,49,55,.18)}#cLevel{text-transform:uppercase;letter-spacing:.06em;font-size:11.5px;font-weight:600;color:#7c1231}
+#cName{font-size:22px;font-weight:700;margin:0 28px 6px 0;letter-spacing:-.015em;line-height:1.15}
 #cCat{display:none;align-items:center;gap:6px;font-size:12px;color:var(--mute)}
 #cCat:before{content:"";width:10px;height:10px;border-radius:3px;background:var(--dot);border:1px solid rgba(0,0,0,.12)}
-#cDesc{font-size:14px;line-height:1.5;margin-top:10px}#cDesc.pending{color:var(--mute);font-style:italic}
+#cDesc{font-size:14px;font-weight:400;line-height:1.5;margin-top:10px;color:#1f252b}#cDesc.pending{color:var(--mute);font-style:italic}
 #cClose{position:absolute;right:10px;top:10px;border:none;background:none;font-size:20px;line-height:1;padding:4px 8px;color:var(--mute)}
-@media (max-width:600px){#title{left:12px;top:12px;padding:9px 12px 11px}#title b{font-size:18px}#title .lgs{gap:7px;margin-top:7px}#title .lg1{height:38px}#title .lg2{height:24px}#helpB{width:38px;height:38px;font-size:15px}#help{bottom:calc(76px + env(safe-area-inset-bottom))}#bar{gap:7px}
+@media (max-width:600px){#title{left:12px;top:12px;padding:9px 12px 11px}#title b{font-size:18px}#title .lgs{gap:11px;margin-top:7px}#title .lg1{height:38px}#title .lg2{height:24px;margin-left:5px}#helpB{width:38px;height:38px;font-size:15px}#help{bottom:calc(76px + env(safe-area-inset-bottom))}#bar{gap:7px}
  #card{left:12px;right:12px;width:auto;top:auto;bottom:96px}
  #legend{bottom:auto;top:56px;left:auto;right:16px;display:none}body.lvl #legend{display:none}
  #bar{bottom:calc(14px + env(safe-area-inset-bottom))}
@@ -52,7 +52,7 @@ body.lvl #legend{display:flex}
 <div id="help"><div class="m"><b>Girar:</b> arrossegar<br><b>Apropar:</b> roda o pinça del trackpad (cap on apunta el ratolí)<br><b>Desplaçar:</b> Maj + arrossegar, botó dret o fletxes<br><b>Espais:</b> clica el terra d'un espai a la planta baixa o al soterrani<br><b>Tecles:</b> 1 · 2 · 3, espai (animació), V (2D/3D)</div>
 <div class="t"><b>Girar:</b> un dit<br><b>Apropar:</b> pinça amb dos dits<br><b>Desplaçar:</b> arrossegar amb dos dits<br><b>Espais:</b> toca el terra d'un espai a la planta baixa o al soterrani</div>
 <div style="margin-top:6px;color:var(--mute)">Torna a clicar la planta per recentrar la vista.</div></div>
-<div id="card"><button id="cClose" aria-label="Tanca">×</button><div id="cLevel"></div><div id="cName"></div><div id="cCat"></div><div id="cDesc"></div></div>
+<div id="card"><button id="cClose" aria-label="Tanca">×</button><div id="cName"></div><div id="cMeta"><span id="cArea"></span><span id="cLevel"></span></div><div id="cCat"></div><div id="cDesc"></div></div>
 <div id="bar"><div id="ui">
 <button data-stage="0">Edifici</button>
 <button data-stage="1">Planta baixa</button>
@@ -1938,7 +1938,7 @@ const DESC={
   taller2:"Taller pràctic per a la família d'informàtica i comunicacions.", taller3:"Taller pràctic per a la família de serveis socioculturals i a la comunitat.", passadisB:'', patiB:'', escala1B:'', escala2B:''};
 (function(){const r=ROOMS.find(r=>r[0]==='patiB'); r[2]='Pati interior'; r[3]='pati';})();   // v51: basement pati selectable
 DESC.patiB="Aporta il·luminació natural i ventilació a les aules i als tallers i permet el desenvolupament d'activitats eventuals.";
-const AREA={vestibul:56,fisica:54,aula1:52,aula2:52,aula3:52,aula4:52,aula5:52,aula6:52,quimica:60,tecnologia:80,lavabos2:23,estudi:58};   // v53: m², more to come
+const AREA={vestibul:56,fisica:54,aula1:52,aula2:52,aula3:52,aula4:52,aula5:52,aula6:52,quimica:60,tecnologia:80,lavabos2:23,estudi:58,lavabos3:6,profes2:15,aula12:68,aula11:51,aula8:62,ciencies:61};   // v53: m², more to come
 const LEVEL_NAME={1:'Planta baixa',2:'Planta soterrani'};
 const CAT={none:{name:'',col:null},aula:{name:'Aules i laboratoris',col:'#cddff2'},serv:{name:'Serveis',col:'#d3ebd8'},adm:{name:'Professorat',col:'#f4e2c2'},circ:{name:'Circulació',col:null},pati:{name:'',col:null}};
 const SEL_COL=[0x7c,0x12,0x31];   // v51: dark red of the Vedruna Escorial tick
@@ -1983,7 +1983,7 @@ const c=document.createElement('canvas'); c.width=M.w; c.height=M.h; const g=c.g
       selMesh=new THREE.Mesh(g,selMat); selMesh.rotation.x=-Math.PI/2; selMesh.position.y=LV[L].floor[k]+0.02; selMesh.renderOrder=6; selMesh.userData.noPick=true; LV[L].group.add(selMesh);}
     const r=ROOMS[k-1], cat=CAT[r[3]];
     document.getElementById('cLevel').textContent=LEVEL_NAME[L];
-    const cn=document.getElementById('cName'); cn.textContent=r[2]; if(AREA[r[0]]){const s=document.createElement('span'); s.className='area'; s.textContent=AREA[r[0]]+' m²'; cn.appendChild(s);}
+    document.getElementById('cName').textContent=r[2]; document.getElementById('cArea').textContent=AREA[r[0]]?AREA[r[0]]+' m²':'';   // v54: area left, level right, under the name
     const cc=document.getElementById('cCat'); cc.textContent=cat.name; cc.style.setProperty('--dot',cat.col||'#ffffff');
     const t=DESC[r[0]]; const cd=document.getElementById('cDesc'); cd.textContent=t||'Descripció pendent.'; cd.classList.toggle('pending',!t);
     card.classList.add('show');}
@@ -2002,7 +2002,7 @@ const c=document.createElement('canvas'); c.width=M.w; c.height=M.h; const g=c.g
   window.addEventListener('wheel',()=>{controls.enableZoom=false; controls2.enableZoom=false;},{capture:true,passive:true});   // mouse wheel keeps the own zoom-to-cursor
   // ---- pictograms
   function icon(kind){const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d');
-    const bg=kind==='exit'?'#2f9a5d':'#2b3137'; g.fillStyle=bg; g.beginPath(); g.roundRect?g.roundRect(8,8,112,112,26):g.rect(8,8,112,112); g.fill();
+    const bg=kind==='exit'?'#2f9a5d':'#ae0f17'; /* v54: Vedruna Pro red, exits stay green */ g.fillStyle=bg; g.beginPath(); g.roundRect?g.roundRect(8,8,112,112,26):g.rect(8,8,112,112); g.fill();
     g.strokeStyle=g.fillStyle='#fff'; g.lineWidth=8; g.lineCap=g.lineJoin='round';
     if(kind==='wc'){g.font='bold 52px -apple-system,Helvetica,Arial,sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('WC',64,67);}
     if(kind==='info'){g.font='bold 74px Georgia,serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('i',64,68);}

@@ -1172,7 +1172,7 @@ body.lvl #legend{display:flex}
 </script>
 <script>(function(){
 const CX=2985, CY=1675;
-const C={wall:0xffffff, floor:0xe2e5e9, core:0xffffff, fund:0x959ca4, neigh:0x959ca4, neighRoof:0xc9ccd1,
+const C={wall:0xffffff, floor:0xe2e5e9, core:0xffffff, fund:0x959ca4, neigh:0x959ca4, neighRoof:0x959ca4,
  tile:0xc9cdd2, terrace:0xf3f3f1, glass:0xbfd9ea, panel:0x2c3848, hvac:0xc8ccd1, ground:0x4a707a, edge:0x56606b};
 C.ground=new THREE.Color(C.ground).convertSRGBToLinear().getHex();   // v52: the dark site tone shown exact (site, ring round the basement, porch paving)
 const scene=new THREE.Scene();
@@ -1626,7 +1626,7 @@ function emergencyFacade(a,b){
   const XW=3017.0, X0=3017.3, X1=3018.675, DEP=1.0, SOF=3.3, D0=0, DH=2.8;
   wallZ([XE,yc],[X1,yc],0.3,LG0,ZL+0.95,{ext:false,drop:{max:true,min:true}});          // plain wall
   wallZ([X1,yc],[XW,yc],0.3,SOF,ZL+0.95,{ext:false,drop:{max:true}});                 // band over the opening
-  box(G.ground,X0,X1,yc-0.15-1.0,yc+0.15,LG0,0,C.ground);                     // pavement in the recess                        // white jamb
+  box(G.ground,X0,X1,yc-0.15-1.0,yc+0.15,LG0,0,C.floor);                      // pavement in the recess (v57: white, school floor up to the facade line)                        // white jamb
   const yb=yc-0.15-DEP;
   boxZ(XW-0.05,X0+0.2,yc-0.15,yc+0.15,0,SOF,C.wall,{drop:{max:true}});   // v24: thicker jamb on the neighbour side
   wallZ([X1+0.125,yc-0.15],[X1+0.125,yb],0.25,LG0,SOF,{ext:false});                          // recess side
@@ -1682,6 +1682,9 @@ const BANDR=bandRing(WIN.chain,0.45,-0.1); let PARR;
   const X=hit(0.15); prism(G.ground,[B,[B[0]+nS[0]*0.15,B[1]+nS[1]*0.15],X,W0],0,BAND,C.wall,{drop:{max:true,min:true}});})();   // corner filler: the plain west face is one plane
 prism(G.ground,BANDR,BAND,Z.ceil,C.wall,{drop:{max:true}});           // corner volume + wing: top cantilevers ~0.3 m
 const WALK=4.2; // walkway level over the galeria
+// v57: school paving (white like the floors inside) for the front yard behind the fence and the entrance porch up to the fence line
+prism(G.ground,[[2958.6,1652.25],[3010.7,1652.25],[3010.9,1655.5],[2958.6,1655.5]],0,0.03,C.floor,{drop:{min:true}});
+prism(G.ground,[[xWf(1652.25)-0.15,1652.25],[xEf(1652.25)+0.1,1652.25],[xEf(1656.25)+0.1,1656.25],[xWf(1656.25)-0.15,1656.25]],0,0.03,C.floor,{drop:{min:true}});
 // ---- exterior stairs: two flights in L with an intermediate landing
 (function(){const L=[], zl=2.4;
   // Escala 3 (west)

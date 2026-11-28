@@ -1301,7 +1301,7 @@ function offPoly(poly,d){const n=poly.length; return poly.map((p,i)=>{const a=po
   let mx=n1[0]+n2[0], my=n1[1]+n2[1]; const l=Math.hypot(mx,my); mx/=l; my/=l; const k=d/(mx*n1[0]+my*n1[1]); return [p[0]+mx*k,p[1]+my*k];});}
 const OUT=offPoly(IN,0.4);
 const TERR=new THREE.Group(); G.base.add(TERR);
-prism(TERR,OUT,Z.b1,0,C.wall,{holes:[IN],drop:{max:true}});                                   // retaining wall
+prism(G.base,OUT,Z.b1,0,C.wall,{holes:[IN],drop:{max:true}});   // v58: always shown (seen down the stairwells and the pati from the ground floor)                                   // retaining wall
 prism(TERR,[[3009.15,1666.15],[xe(1666.15)+0.3,1666.15],[xe(1712.3)+0.3,1712.3],[3011.65,1712.3],[3011.65,1702.5],[3009.15,1666.7]],-0.4,0,C.ground,{holes:[OUT],edges:false});   // ground up to the wall
 TERR.visible=false;
 const BH={ext:false};

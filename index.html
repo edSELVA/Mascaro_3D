@@ -2,7 +2,7 @@
 <html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Escola Mascaró 3D</title>
 <style>
-:root{--bg:#3a5f69;--ink:#2b3137;--mute:#7b848d;--btn:#ffffff;--on:#2b3137}
+:root{--bg:#416872;--ink:#2b3137;--mute:#7b848d;--btn:#ffffff;--on:#2b3137}
 html,body{margin:0;height:100%;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;color:var(--ink);overflow:hidden}
 #view{position:fixed;inset:0}
 #bar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;max-width:calc(100vw - 16px)}
@@ -1176,7 +1176,7 @@ const C={wall:0xffffff, floor:0xe2e5e9, core:0xd9dde2, fund:0xf7f7f5, neigh:0xd2
  tile:0xc9cdd2, terrace:0xf3f3f1, glass:0xbfd9ea, panel:0x4a5a70, hvac:0xc8ccd1, ground:0x4a707a, edge:0x56606b};
 C.ground=new THREE.Color(C.ground).convertSRGBToLinear().getHex();   // v52: the dark site tone shown exact (site, ring round the basement, porch paving)
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x3a5f69).convertSRGBToLinear(); scene.fog=new THREE.Fog(scene.background.getHex(),320,700);   // v52: much darker Vedruna Pro blue-green   // v51: light tint of the Vedruna Pro blue-green
+scene.background=new THREE.Color(0x416872); scene.fog=new THREE.Fog(0x416872,320,700);   // v55: fog is mixed after the output encoding, so raw hex (the converted one made the horizon far too dark)   // v52: much darker Vedruna Pro blue-green   // v51: light tint of the Vedruna Pro blue-green
 const W=()=>window.innerWidth, H=()=>window.innerHeight;
 const renderer=new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
@@ -1938,7 +1938,7 @@ const DESC={
   taller2:"Taller pràctic per a la família d'informàtica i comunicacions.", taller3:"Taller pràctic per a la família de serveis socioculturals i a la comunitat.", passadisB:'', patiB:'', escala1B:'', escala2B:''};
 (function(){const r=ROOMS.find(r=>r[0]==='patiB'); r[2]='Pati interior'; r[3]='pati';})();   // v51: basement pati selectable
 DESC.patiB="Aporta il·luminació natural i ventilació a les aules i als tallers i permet el desenvolupament d'activitats eventuals.";
-const AREA={vestibul:56,fisica:54,aula1:52,aula2:52,aula3:52,aula4:52,aula5:52,aula6:52,quimica:60,tecnologia:80,lavabos2:23,estudi:58,lavabos3:6,profes2:15,aula12:68,aula11:51,aula8:62,ciencies:61};   // v53: m², more to come
+const AREA={vestibul:56,fisica:54,aula1:52,aula2:52,aula3:52,aula4:52,aula5:52,aula6:52,quimica:60,tecnologia:80,lavabos2:23,estudi:58,lavabos3:6,profes2:15,aula12:68,aula11:51,aula8:62,ciencies:61,patiB:19,taller2:120,taller3:120};   // v53: m², more to come
 const LEVEL_NAME={1:'Planta baixa',2:'Planta soterrani'};
 const CAT={none:{name:'',col:null},aula:{name:'Aules i laboratoris',col:'#cddff2'},serv:{name:'Serveis',col:'#d3ebd8'},adm:{name:'Professorat',col:'#f4e2c2'},circ:{name:'Circulació',col:null},pati:{name:'',col:null}};
 const SEL_COL=[0x7c,0x12,0x31];   // v51: dark red of the Vedruna Escorial tick

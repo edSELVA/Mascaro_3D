@@ -1317,7 +1317,7 @@ wall(G.base,[3011.8,1672.2],[3014.75,1672.27],0.3,Z.b1,LG0,BH);                 
 wall(G.base,[3011.92,1672.1],[3011.92,1673.72],0.25,Z.b1,LG0,BH);                               // lobby | corridor glazing
 wallD(G.base,[xi(1673.72),1673.72],[3012.04,1673.72],0.15,Z.b1,LG0,[[0.13,1.07]],BH);           // door from the lobby to the corridor
 wall(G.base,[xi(1670.78),1670.78],[3011.38,1670.78],0.12,Z.b1,LG0,BH);                          // machine room (closed, no door drawn)
-wall(G.base,[3011.3,1668.0],[3011.3,1670.84],0.16,Z.b1,LG0,BH);
+// v62: the wall between the two flights of escala 2 is now a raked wall (see escala 2)
 wall(G.base,[xi(1668.0),1668.0],[3011.22,1668.0],0.1,Z.b1,Z.b1+11*(LG-Z.b1)/21-0.3,BH);
 // corridor: all glass to the two big classrooms, solid piers by the pati like upstairs
 const gl=y=>3012.06+0.0715*(y-1675.9), gl2=y=>3012.79+0.0678*(y-1686.65), G8={ext:false,material:glassM,cast:false};
@@ -1541,8 +1541,13 @@ for(let k=0;k<6;k++){const y0=1669.0+k*0.27; box(G.ground,3011.64,3012.66,y0,k==
 const STEP_C=0xe8eaed;
 function tread(x0,x1,y0,y1,ztop){const g=ztop>LG0+0.01?G.ground:G.base, zb=g===G.ground?LG0:Math.max(Z.b1,ztop-0.35);
   box(g,Math.min(x0,x1),Math.max(x0,x1),Math.min(y0,y1),Math.max(y0,y1),zb,ztop,STEP_C);}
-function shaft(poly,gaps,lv){ // walls on both levels (lv: only these groups); gaps=[[edgeIndex,s0,s1,group]]
-  poly.forEach((a,i)=>{const b=poly[(i+1)%poly.length], L=Math.hypot(b[0]-a[0],b[1]-a[1]), ux=(b[0]-a[0])/L, uy=(b[1]-a[1])/L;
+// v62: wall with a free profile in the (y, z) plane (raked tops), between x0 and x1
+function rakedWall(group,x0,x1,prof){const g=new THREE.ExtrudeGeometry(new THREE.Shape(prof.map(p=>new THREE.Vector2(p[0],p[1]))),{depth:x1-x0,bevelEnabled:false});
+  const P=g.attributes.position; for(let i=0;i<P.count;i++){const u=P.getX(i), v=P.getY(i), w=P.getZ(i); P.setXYZ(i,x0-CX+w,v,CY-u);}
+  g.computeVertexNormals(); g.computeBoundingBox(); g.computeBoundingSphere();
+  const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:C.wall,side:THREE.DoubleSide})); m.castShadow=m.receiveShadow=true; group.add(m); addEdges(m,20); return m;}
+function shaft(poly,gaps,lv,skip){ // walls on both levels (lv: only these groups); gaps=[[edgeIndex,s0,s1,group]]; skip: edges drawn elsewhere
+  poly.forEach((a,i)=>{if(skip&&skip.includes(i)) return; const b=poly[(i+1)%poly.length], L=Math.hypot(b[0]-a[0],b[1]-a[1]), ux=(b[0]-a[0])/L, uy=(b[1]-a[1])/L;
     [[G.ground,LG0,ZL],[G.base,Z.b1,LG0]].filter(q=>!lv||lv.includes(q[0])).forEach(([g,z0,z1])=>{
       const gp=(gaps||[]).filter(q=>q[0]===i&&q[3]===g).sort((p,q)=>p[1]-q[1]); let s=0;
       gp.concat([[i,L,L]]).forEach(q=>{if(q[1]-s>0.05) wall(g,[a[0]+ux*s,a[1]+uy*s],[a[0]+ux*q[1],a[1]+uy*q[1]],0.15,z0,z1,{ext:false});
@@ -1550,16 +1555,13 @@ function shaft(poly,gaps,lv){ // walls on both levels (lv: only these groups); g
 // escala 2 (U stair, 21 risers basement -> lower level; top landing to the north with the door to the lower corridor)
 (function(){const h=(LG-Z.b1)/21, tw=0.3;   // v25 (basement plan): flight 1-10 east of the shaft, under the ground-floor steps, going up south; landing; 12-21 going up north over the closed machine room
   shaft([[3009.4,1667.96],[3011.64,1667.96],[3011.64,1672.55],[3009.71,1672.55]],[[2,1.1,1.9,G.ground]],[G.ground]);
+
   box(G.ground,3009.5,3011.565,1670.7,1672.4,LG0,LG,STEP_C);                       // top landing (ground floor)
   for(let k=1;k<=10;k++) tread(3011.38,3012.62,1671.0-k*tw,1671.0-(k-1)*tw,Z.b1+k*h); // 1-10
   box(G.base,3010.1,3012.62,1666.75,1668.0,Z.b1+11*h-0.3,Z.b1+11*h,STEP_C);          // landing (11)
   for(let j=12;j<=20;j++) tread(3010.1,3011.22,1668.0+(j-12)*tw,1668.0+(j-11)*tw,Z.b1+j*h);   // 12-20, riser 21 reaches the top landing
   // v61: raked wall between the flights (east side of 12-20): its top follows the stair pitch and stops level with the floor (LG)
-  (function(){const y0=1668.0, zA=Z.b1+12*h, yT=y0+9*tw, x0=3011.22, x1=3011.38;   // stair line: landing 11 at y0, floor level LG at yT
-    const sh=new THREE.Shape([new THREE.Vector2(y0,Z.b1),new THREE.Vector2(yT,Z.b1),new THREE.Vector2(y0,zA)]);
-    const g=new THREE.ExtrudeGeometry(sh,{depth:x1-x0,bevelEnabled:false});
-    const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:C.wall,side:THREE.DoubleSide})); m.matrixAutoUpdate=false;
-    m.matrix.set(0,0,1,x0-CX, 0,1,0,0, -1,0,0,CY, 0,0,0,1); m.castShadow=m.receiveShadow=true; G.base.add(m); addEdges(m,20);})();
+  {const y0=1668.0, yT=y0+9*tw; rakedWall(G.base,3011.22,3011.38,[[y0,Z.b1],[yT,Z.b1],[yT,LG],[y0,Z.b1+12*h]]);}   // top on the nosing line of 12-20, up to LG
 })();
 // escala 1 (square well stair by the emergency exit, 22 risers; top landing at the SW corner, door to the vestibule)
 (function(){const h=(LG-Z.b1)/22, z=k=>Z.b1+k*h, X0=3019.55, X1=3021.75, Y0=1699.95, Y1=1703.7, wx0=3020.4, wx1=3021.1, wy0=1700.9, wy1=1702.7;

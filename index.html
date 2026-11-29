@@ -10,10 +10,11 @@ html,body{margin:0;height:100%;background:var(--bg);font-family:-apple-system,Bl
 button{font:inherit;font-size:14px;border:1px solid #d9dde2;background:var(--btn);color:var(--ink);padding:9px 14px;border-radius:10px;cursor:pointer;white-space:nowrap}
 button:hover{border-color:#aab2ba}
 button.on{background:var(--on);color:#fff;border-color:var(--on)}
-#dim{position:fixed;right:16px;top:16px;display:none;gap:0;padding:4px;background:rgba(255,255,255,.82);backdrop-filter:blur(8px);border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.08)}
+#snd{position:fixed;right:16px;top:16px;width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;border:none;border-radius:12px;background:rgba(255,255,255,.82);backdrop-filter:blur(8px);box-shadow:0 4px 18px rgba(0,0,0,.08);color:#2b3137;cursor:pointer}#snd .x{display:none}#snd.off .x{display:inline}#snd.off .w{display:none}#snd.off{color:#8a9096}
+#dim{position:fixed;right:68px;top:16px;display:none;gap:0;padding:4px;background:rgba(255,255,255,.82);backdrop-filter:blur(8px);border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.08)}
 #dim button{border-radius:8px;border:none;padding:8px 14px}
 #hint{position:fixed;top:16px;left:16px;font-size:12px;color:var(--mute);line-height:1.5}
-@media (max-width:600px){button{font-size:13px;padding:8px 10px}#dim{position:fixed;right:16px;top:16px;display:none;gap:0;padding:4px;background:rgba(255,255,255,.82);backdrop-filter:blur(8px);border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.08)}
+@media (max-width:600px){button{font-size:13px;padding:8px 10px}#dim{position:fixed;right:68px;top:16px;display:none;gap:0;padding:4px;background:rgba(255,255,255,.82);backdrop-filter:blur(8px);border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.08)}
 #dim button{border-radius:8px;border:none;padding:8px 14px}
 #hint{display:none}}
 #view canvas{touch-action:none;display:block}
@@ -60,6 +61,7 @@ body.lvl #legend{display:flex}
 <button id="play">▶ Animació</button>
 <button id="picB" title="Mostra els símbols (entrades, escales, ascensors, lavabos, sortides)" aria-label="Símbols">i</button>
 </div><button id="helpB" aria-label="Ajuda">?</button></div>
+<button id="snd" aria-label="Silencia els sons"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M16 9l6 6M22 9l-6 6"/></svg></button>
 <div id="dim"><button data-dim="3">3D</button><button data-dim="2">2D</button></div>
 <script>/**
  * @license
@@ -1856,7 +1858,14 @@ function currentView(){const d=camera.position.clone().sub(controls.target); con
   return [Math.atan2(d.x,d.z),Math.asin(d.y/L),L/Math.max(1,Math.pow(1.5/camera.aspect,0.85)),controls.target.x,controls.target.y,controls.target.z];}
   // v51: soft 'blum blum' when a space is opened by click/tap (low body + a faint high shimmer)
 let ac=null; function actx(){ac=ac||new (window.AudioContext||window.webkitAudioContext)(); if(ac.state!=='running') ac.resume(); return ac;}
-function blum(){try{actx();
+// v63: speaker toggle (all sounds) + a short click to confirm a choice in 2D
+let soundOn=true; try{soundOn=localStorage.getItem('mascaroSo')!=='0';}catch(e){}
+function pip(){if(!soundOn) return; try{actx(); const t=ac.currentTime+0.01, o=ac.createOscillator(), g=ac.createGain(); o.type='sine';
+  o.frequency.setValueAtTime(1150,t); o.frequency.exponentialRampToValueAtTime(700,t+0.05);
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.22,t+0.004); g.gain.exponentialRampToValueAtTime(0.0001,t+0.07);
+  o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+0.09);}catch(e){}}
+function moveSnd(d){if(mode2D) pip(); else whoosh(d);}
+function blum(){if(!soundOn) return; try{actx();
   const t=ac.currentTime+0.02, out=ac.createGain(); out.gain.value=0.55; out.connect(ac.destination);
   const note=(t0,f0,f1,dur,g)=>{const o=ac.createOscillator(), e=ac.createGain(); o.type='sine'; o.frequency.setValueAtTime(f0,t0); o.frequency.exponentialRampToValueAtTime(f1,t0+dur*0.7);
     e.gain.setValueAtTime(0.0001,t0); e.gain.exponentialRampToValueAtTime(g,t0+0.012); e.gain.exponentialRampToValueAtTime(0.0001,t0+dur); o.connect(e); e.connect(out); o.start(t0); o.stop(t0+dur+0.05);};
@@ -1866,7 +1875,7 @@ function blum(){try{actx();
 }catch(e){}}
 // v52: sub-bass 'whoosh' of an accelerated move (view change, each big move of the animation): a low swell that rises and falls
 // with the motion, its octave (so phone speakers carry it) and a little filtered air
-function whoosh(d){try{actx(); const t=ac.currentTime+0.02, out=ac.createGain(); out.gain.value=0.75; out.connect(ac.destination);
+function whoosh(d){if(!soundOn) return; try{actx(); const t=ac.currentTime+0.02, out=ac.createGain(); out.gain.value=0.75; out.connect(ac.destination);
 const env=(g,peak,at)=>{g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(peak,t+d*at); g.gain.exponentialRampToValueAtTime(0.0001,t+d);};
 [[1,1.0],[2,0.16]].forEach(([m,pk])=>{const o=ac.createOscillator(), g=ac.createGain(); o.type='sine';
   o.frequency.setValueAtTime(28*m,t); o.frequency.exponentialRampToValueAtTime(64*m,t+d*0.45); o.frequency.exponentialRampToValueAtTime(30*m,t+d);   // v53: deeper
@@ -1927,9 +1936,9 @@ function set2D(on){mode2D=!!on;   // v61: 2D on every view (Edifici = plan of th
 function syncDim(){const lv=Math.round(to), show=!auto&&(cur===to||mode2D);
   document.getElementById('dim').style.display=show?'flex':'none';
   document.querySelectorAll('[data-dim]').forEach(b=>b.classList.toggle('on',(b.dataset.dim==='2')===mode2D));}
-document.querySelectorAll('[data-dim]').forEach(b=>b.onclick=()=>{if((b.dataset.dim==='2')!==mode2D){whoosh(0.9);} set2D(b.dataset.dim==='2');});
+document.querySelectorAll('[data-dim]').forEach(b=>b.onclick=()=>{if((b.dataset.dim==='2')!==mode2D){pip();} set2D(b.dataset.dim==='2');});
 function loop(){requestAnimationFrame(loop); syncDim(); const now=performance.now()/1000;
-  if(auto){const t=(now-autoStart)%13; [1.2,5.2,9.7].forEach(b=>{if(lastT>=0&&lastT<b&&t>=b) whoosh(2.1);}); lastT=t; const k=timeline(t); cur=k.s; applyStage(cur); place(k.v);}
+  if(auto){const t=(now-autoStart)%13; [1.2,5.2,9.7].forEach(b=>{if(lastT>=0&&lastT<b&&t>=b) moveSnd(2.1);}); lastT=t; const k=timeline(t); cur=k.s; applyStage(cur); place(k.v);}
   else if(cur!==to||camFrom){const f=Math.min(1,(now-t0)/dur), e=ease(f); cur=from+(to-from)*e; if(f>=1) cur=to; applyStage(cur);
     if(camFrom){place(camFrom.map((v,k)=>v+(camTo[k]-v)*e)); if(f>=1) camFrom=null;}}
   window.__ovFrame&&window.__ovFrame();
@@ -1937,13 +1946,15 @@ function loop(){requestAnimationFrame(loop); syncDim(); const now=performance.no
   controls.update(); renderer.render(scene,camera);}
 if(!window.NO_LOOP) loop();
 
-function goStage(s){whoosh(1.5); auto=false; setAuto(); const was2D=mode2D; if(was2D) set2D(false); go(s); if(was2D){set2D(true);}}
+function goStage(s){moveSnd(1.5); auto=false; setAuto(); const was2D=mode2D; if(was2D) set2D(false); go(s); if(was2D){set2D(true);}}
 document.querySelectorAll('[data-stage]').forEach(b=>b.onclick=()=>goStage(+b.dataset.stage));
 const playB=document.getElementById('play');
 function setAuto(){const sm=innerWidth<=600; playB.classList.toggle('on',auto); playB.textContent=auto?(sm?'❚❚':'❚❚ Atura'):(sm?'▶':'▶ Animació');}
 setAuto();
 playB.onclick=()=>{if(mode2D) set2D(false); auto=!auto; lastT=-1; if(auto){autoStart=performance.now()/1000;} else {to=cur; from=cur; setActive(-1);} setAuto();};
 controls.addEventListener('start',()=>{camFrom=null; if(auto){auto=false; to=cur; from=cur; setActive(-1); setAuto();}});
+{const sb=document.getElementById('snd'); const paint=()=>{sb.classList.toggle('off',!soundOn); sb.setAttribute('aria-label',soundOn?'Silencia els sons':'Activa els sons'); sb.title=sb.getAttribute('aria-label');};
+  paint(); sb.onclick=()=>{soundOn=!soundOn; try{localStorage.setItem('mascaroSo',soundOn?'1':'0');}catch(e){} paint(); pip();};}
 window.addEventListener('keydown',e=>{if(e.key==='1')goStage(0); if(e.key==='2')goStage(1); if(e.key==='3')goStage(2); if(e.key==='v'||e.key==='V')set2D(!mode2D); if(e.key===' '){playB.click(); e.preventDefault();}});
 window.addEventListener('resize',()=>{renderer.setSize(W(),H()); fitOrtho(); camera.aspect=W()/H(); camera.updateProjectionMatrix();});
 setActive(0);

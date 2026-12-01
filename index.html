@@ -31,6 +31,8 @@ body:not(.lvl) #picB{opacity:.4}
 #legend{position:fixed;left:18px;bottom:24px;display:none;flex-direction:column;gap:6px;font-size:12px;color:var(--ink);background:rgba(255,255,255,.82);backdrop-filter:blur(8px);padding:10px 12px;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.06)}
 body.lvl #legend{display:flex}
 #legend span{display:flex;align-items:center;gap:8px}#legend i{width:14px;height:14px;border-radius:4px;border:1px solid rgba(0,0,0,.08)}
+#cRoute{display:none;gap:8px;margin-top:14px;flex-wrap:wrap}#cRoute button{flex:1 1 auto;border:none;border-radius:10px;padding:9px 12px;font-size:13.5px;font-weight:600;cursor:pointer;background:#7c1231;color:#fff;white-space:nowrap}#cRoute #rRec{background:rgba(255,255,255,.85);color:#2b3137;box-shadow:inset 0 0 0 1px rgba(43,49,55,.25)}
+#recI{position:fixed;left:50%;top:16px;transform:translateX(-50%);display:none;background:#7c1231;color:#fff;font-size:13px;font-weight:600;padding:8px 14px;border-radius:20px;box-shadow:0 4px 18px rgba(0,0,0,.15);z-index:50}body.recording #recI{display:block}body.recording #bar,body.recording #dim{pointer-events:none;opacity:.5}
 #card{position:fixed;right:16px;top:76px;width:300px;max-width:calc(100vw - 32px);background:rgba(255,255,255,.42);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.12);padding:16px 18px 18px;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s,transform .2s;border-top:4px solid #7c1231}
 #card.show{opacity:1;transform:none;pointer-events:auto}
 #cMeta{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-right:2px;font-size:13px;font-weight:500;color:#2b3137;padding-bottom:8px;border-bottom:1px solid rgba(43,49,55,.18)}#cLevel{text-transform:uppercase;letter-spacing:.06em;font-size:11.5px;font-weight:600;color:#7c1231}
@@ -53,7 +55,8 @@ body.lvl #legend{display:flex}
 <div id="help"><div class="m"><b>Girar:</b> arrossegar<br><b>Apropar:</b> roda o pinça del trackpad (cap on apunta el ratolí)<br><b>Desplaçar:</b> Maj + arrossegar, botó dret o fletxes<br><b>Espais:</b> clica el terra d'un espai a la planta baixa o al soterrani<br><b>Tecles:</b> 1 · 2 · 3, espai (animació), V (2D/3D)</div>
 <div class="t"><b>Girar:</b> un dit<br><b>Apropar:</b> pinça amb dos dits<br><b>Desplaçar:</b> arrossegar amb dos dits<br><b>Espais:</b> toca el terra d'un espai a la planta baixa o al soterrani</div>
 <div style="margin-top:8px;font-weight:600">Cliqueu sobre un espai per veure'n la descripció.</div></div>
-<div id="card"><button id="cClose" aria-label="Tanca">×</button><div id="cName"></div><div id="cMeta"><span id="cArea"></span><span id="cLevel"></span></div><div id="cCat"></div><div id="cDesc"></div></div>
+<div id="card"><button id="cClose" aria-label="Tanca">×</button><div id="cName"></div><div id="cMeta"><span id="cArea"></span><span id="cLevel"></span></div><div id="cCat"></div><div id="cDesc"></div><div id="cRoute"><button id="rGo">▶ Com s'hi arriba</button><button id="rRec">⤓ Exporta vídeo</button></div></div>
+<div id="recI">● Gravant el recorregut…</div>
 <div id="bar"><div id="ui">
 <button data-stage="0">Edifici</button>
 <button data-stage="1">Planta baixa</button>
@@ -1907,7 +1910,7 @@ const controls2=new THREE.OrbitControls(ortho,renderer.domElement);
 controls2.enableRotate=false; controls2.screenSpacePanning=true; controls2.enableDamping=true; controls2.dampingFactor=0.08;
 controls2.minZoom=0.5; controls2.maxZoom=8; controls2.enabled=false; controls2.enableZoom=false;
 controls2.mouseButtons={LEFT:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.PAN}; controls2.touches={ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_PAN};
-controls2.listenToKeyEvents(window);
+controls2.listenToKeyEvents(window); window.__ortho=ortho; window.__c2=controls2;
 // ---------- NAV (v12): wheel / pinch zooms towards the cursor in 3D and 2D; pan = right drag, shift+drag, arrows, 2D left drag
 (function(){const ray=new THREE.Raycaster(), ndc=new THREE.Vector2(), pl=new THREE.Plane(new THREE.Vector3(0,1,0),0), hit=new THREE.Vector3();
   renderer.domElement.addEventListener('wheel',e=>{e.preventDefault(); const r=renderer.domElement.getBoundingClientRect();
@@ -1927,7 +1930,7 @@ controls2.listenToKeyEvents(window);
 const PLAN_C=new THREE.Vector3(-18,0,-3);
 function fitOrtho(){const a=W()/H(), hh=Math.max(44,64/a); ortho.left=-hh*a; ortho.right=hh*a; ortho.top=hh; ortho.bottom=-hh; ortho.updateProjectionMatrix();}
 let mode2D=false;
-function set2D(on){mode2D=!!on;   // v61: 2D on every view (Edifici = plan of the roofs)
+function set2D(on){if(on) window.__routeClear&&window.__routeClear(); mode2D=!!on;   // v61: 2D on every view (Edifici = plan of the roofs)
   if(mode2D){auto=false; setAuto(); camFrom=null; cur=to; from=to; applyStage(cur);
     const lv=Math.round(to); G.top.visible=lv===0; G.ground.visible=lv<=1;
     fitOrtho(); ortho.zoom=1; ortho.position.set(PLAN_C.x,300,PLAN_C.z); ortho.up.set(0,0,-1); controls2.target.copy(PLAN_C); ortho.lookAt(PLAN_C); controls2.update();}
@@ -1938,20 +1941,21 @@ function syncDim(){const lv=Math.round(to), show=!auto&&(cur===to||mode2D);
   document.querySelectorAll('[data-dim]').forEach(b=>b.classList.toggle('on',(b.dataset.dim==='2')===mode2D));}
 document.querySelectorAll('[data-dim]').forEach(b=>b.onclick=()=>{if((b.dataset.dim==='2')!==mode2D){pip();} set2D(b.dataset.dim==='2');});
 function loop(){requestAnimationFrame(loop); syncDim(); const now=performance.now()/1000;
-  if(auto){const t=(now-autoStart)%13; [1.2,5.2,9.7].forEach(b=>{if(lastT>=0&&lastT<b&&t>=b) moveSnd(2.1);}); lastT=t; const k=timeline(t); cur=k.s; applyStage(cur); place(k.v);}
+  if(window.__rtCtl&&window.__rtCtl(now)){}
+  else if(auto){const t=(now-autoStart)%13; [1.2,5.2,9.7].forEach(b=>{if(lastT>=0&&lastT<b&&t>=b) moveSnd(2.1);}); lastT=t; const k=timeline(t); cur=k.s; applyStage(cur); place(k.v);}
   else if(cur!==to||camFrom){const f=Math.min(1,(now-t0)/dur), e=ease(f); cur=from+(to-from)*e; if(f>=1) cur=to; applyStage(cur);
     if(camFrom){place(camFrom.map((v,k)=>v+(camTo[k]-v)*e)); if(f>=1) camFrom=null;}}
-  window.__ovFrame&&window.__ovFrame();
+  window.__ovFrame&&window.__ovFrame(); window.__rtFrame&&window.__rtFrame();
   if(mode2D){controls2.update(); renderer.render(scene,ortho); return;}
   controls.update(); renderer.render(scene,camera);}
 if(!window.NO_LOOP) loop();
 
-function goStage(s){moveSnd(1.5); auto=false; setAuto(); const was2D=mode2D; if(was2D) set2D(false); go(s); if(was2D){set2D(true);}}
+function goStage(s){window.__routeClear&&window.__routeClear(); moveSnd(1.5); auto=false; setAuto(); const was2D=mode2D; if(was2D) set2D(false); go(s); if(was2D){set2D(true);}}
 document.querySelectorAll('[data-stage]').forEach(b=>b.onclick=()=>goStage(+b.dataset.stage));
 const playB=document.getElementById('play');
 function setAuto(){const sm=innerWidth<=600; playB.classList.toggle('on',auto); playB.textContent=auto?(sm?'❚❚':'❚❚ Atura'):(sm?'▶':'▶ Animació');}
 setAuto();
-playB.onclick=()=>{if(mode2D) set2D(false); auto=!auto; lastT=-1; if(auto){autoStart=performance.now()/1000;} else {to=cur; from=cur; setActive(-1);} setAuto();};
+playB.onclick=()=>{window.__routeClear&&window.__routeClear(); if(mode2D) set2D(false); auto=!auto; lastT=-1; if(auto){autoStart=performance.now()/1000;} else {to=cur; from=cur; setActive(-1);} setAuto();};
 controls.addEventListener('start',()=>{camFrom=null; if(auto){auto=false; to=cur; from=cur; setActive(-1); setAuto();}});
 {const sb=document.getElementById('snd'); const paint=()=>{sb.classList.toggle('off',!soundOn); sb.setAttribute('aria-label',soundOn?'Silencia els sons':'Activa els sons'); sb.title=sb.getAttribute('aria-label');};
   paint(); sb.onclick=()=>{soundOn=!soundOn; try{localStorage.setItem('mascaroSo',soundOn?'1':'0');}catch(e){} paint(); pip();};}
@@ -2017,7 +2021,8 @@ const c=document.createElement('canvas'); c.width=M.w; c.height=M.h; const g=c.g
     document.getElementById('cName').textContent=r[2]; document.getElementById('cArea').textContent=AREA[r[0]]?AREA[r[0]]+' m²':'';   // v54: area left, level right, under the name
     const cc=document.getElementById('cCat'); cc.textContent=cat.name; cc.style.setProperty('--dot',cat.col||'#ffffff');
     const t=DESC[r[0]]; const cd=document.getElementById('cDesc'); cd.textContent=t||'Descripció pendent.'; cd.classList.toggle('pending',!t);
-    card.classList.add('show');}
+    card.classList.add('show'); window.__onSelect&&window.__onSelect(r[0]);}
+  window.__unselect=()=>select(0,0);
   window.__select=(id)=>{const k=ROOMS.findIndex(r=>r[0]===id)+1; if(k) select(ROOMS[k-1][1],k);};
   document.getElementById('cClose').onclick=()=>select(0,0);
   // click / tap (not a drag) on a floor of the level on show
@@ -2070,6 +2075,108 @@ const c=document.createElement('canvas'); c.width=M.w; c.height=M.h; const g=c.g
     SH.visible=false;   // v44: layer shadow removed (user)
     if(Math.abs(s-Math.round(s))>0.02) select(0,0);
     document.body.classList.toggle('lvl',near(1)>0.5||near(2)>0.5);};
+})();
+// ---------- v64 (trial): ROUTES — an animated way from the entrance to a room ----------
+// a line grows from 'Sou aquí' with an arrow at its tip, turning at each corner and following the stairs;
+// to reach the basement the model explodes while the line goes down escala 2. Export = the same animation recorded to a video.
+(function(){
+  const h2=(LG-Z.b1)/21, B=Z.b1;
+  const START=[[2956.2,1652.7,0],[2956.2,1656.75,0]];
+  const EAST=[[3013.3,1656.75,0],[3013.3,1668.25,0],[3012.15,1668.25,0],[3012.15,1669.0,0],[3012.15,1670.62,LG]];   // galeria -> àgora -> the 6 steps down to the wing
+  const ROUTES={
+    aula3:START.concat([[2979.05,1656.75,0],[2979.05,1660.9,0]]),
+    aula11:START.concat(EAST,[[3012.15,1674.3,LG],[3010.85,1674.3,LG],[3011.92,1691.2,LG],[3014.4,1691.2,LG]]),
+    taller3:START.concat(EAST,[[3012.15,1673.2,LG],[3010.14,1673.2,LG],[3010.14,1671.5,LG],[3010.66,1671.5,LG],[3010.66,1670.7,LG],
+      [3010.66,1668.0,B+11*h2],[3010.66,1667.35,B+11*h2],[3012.0,1667.35,B+11*h2],[3012.0,1668.0,B+10*h2],[3012.0,1670.7,B+h2],[3012.0,1671.25,B],
+      [3011.1,1671.85,B],[3011.1,1674.3,B],[3012.3,1691.5,B],[3015.2,1691.5,B]])};
+  const RED=new THREE.Color(0x7c1231).convertSRGBToLinear();
+  const mBody=new THREE.MeshBasicMaterial({color:RED,depthTest:false,transparent:true});
+  const mUp=new THREE.MeshBasicMaterial({color:RED,depthTest:false,transparent:true});
+  const mWhite=new THREE.MeshBasicMaterial({color:0xffffff,depthTest:false,transparent:true});
+  const cyl=new THREE.CylinderGeometry(1,1,1,14), sph=new THREE.SphereGeometry(1,16,12), cone=new THREE.ConeGeometry(1,1,24), disc=new THREE.CircleGeometry(1,40), ring=new THREE.RingGeometry(0.78,1,48);
+  const root=new THREE.Group(); root.visible=false; scene.add(root);
+  const mk=(g,m,ro)=>{const o=new THREE.Mesh(g,m); o.renderOrder=ro; o.frustumCulled=false; return o;};
+  const head=mk(cone,mBody,32); root.add(head);
+  const dot=mk(disc,mUp,31), dotW=mk(disc,mWhite,30), pulseM=new THREE.MeshBasicMaterial({color:RED,depthTest:false,transparent:true}), pulse=mk(ring,pulseM,29);
+  [dot,dotW,pulse].forEach(o=>{o.rotation.x=-Math.PI/2; root.add(o);});
+  function label(text,bg){const c=document.createElement('canvas'), g=c.getContext('2d'), F='600 44px -apple-system,"Segoe UI",Helvetica,Arial,sans-serif';
+    g.font=F; const w=Math.ceil(g.measureText(text).width)+56; c.width=w; c.height=84; g.font=F;
+    g.fillStyle=bg; g.beginPath(); g.roundRect?g.roundRect(2,2,w-4,68,34):g.rect(2,2,w-4,68); g.fill();
+    g.beginPath(); g.moveTo(w/2-12,68); g.lineTo(w/2+12,68); g.lineTo(w/2,82); g.closePath(); g.fill();
+    g.fillStyle='#fff'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(text,w/2,37);
+    const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding;
+    const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true,sizeAttenuation:false})); s.center.set(0.5,0); s.renderOrder=40; s.userData.ar=w/84; s.frustumCulled=false; return s;}
+  const here=label('Sou aquí','#2b3137'); root.add(here); let dest=null;
+  let R=null;   // {id, pts, segs, total, t0, phase, follow, onEnd}
+  const segs=[], joints=[];
+  function wp(p){return new THREE.Vector3(p[0]-CX,p[2]+0.12,-(p[1]-CY));}   // the line keeps its true height: when the floor lifts away it stays, faded, over the basement
+  function build(id){clear(); const pts=ROUTES[id]; const r={id,pts,segs:[],total:0,phase:0};
+    for(let i=1;i<pts.length;i++){const a=pts[i-1], b=pts[i], L=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]), up=a[2]>=LG-0.01, dn=b[2]>=LG-0.01;
+      const cross=up&&!dn, stair=Math.abs(b[2]-a[2])>0.05;
+      if(cross){r.ex={t0:r.total,d:2.4}; r.total+=2.4;}   // pause at the top of the stair while the model explodes
+      const d=L/(stair?2.6:6.5); r.segs.push({i,d,cross,t0:r.total,up:up&&dn}); r.total+=d;
+      const s=mk(cyl,up&&dn?mUp:mBody,31); s.visible=false; root.add(s); segs.push(s); const j=mk(sph,mBody,31); j.visible=false; root.add(j); j.material=s.material; joints.push(j);}
+    const nm=(ROOMS.find(q=>q[0]===id)||[])[2]||''; dest=label(nm,'#7c1231'); dest.visible=false; root.add(dest);
+    root.visible=true; return r;}
+  function clear(){segs.splice(0).forEach(o=>root.remove(o)); joints.splice(0).forEach(o=>root.remove(o)); if(dest){root.remove(dest); dest.material.map.dispose(); dest=null;} root.visible=false; R=null; document.body.classList.remove('routing');}
+  const Y=new THREE.Vector3(0,1,0), tmp=new THREE.Vector3();
+  function seg3(o,a,b,k){tmp.subVectors(b,a); const L=tmp.length(); if(L<1e-4){o.visible=false; return;} o.visible=true; o.position.copy(a).addScaledVector(tmp,0.5);
+    o.scale.set(k,L,k); o.quaternion.setFromUnitVectors(Y,tmp.normalize());}
+  let prog=0;   // seconds of drawing done
+  window.__rtFrame=function(){if(!R) return; const k=Math.max(0.13,Math.min(0.6,camera.position.distanceTo(controls.target)*0.0042)), P=R.pts.map(wp);
+    const now=performance.now()/1000, pt=(now*1.4)%1;
+    mUp.opacity=1-0.8*clamp01(stageNow-1); here.material.opacity=mUp.opacity; pulse.visible=stageNow<1.5;
+    const p0=P[0]; [dot,dotW,pulse].forEach(o=>o.position.copy(p0)); dot.scale.setScalar(k*2.6); dotW.scale.setScalar(k*3.6); dotW.position.y-=0.01;
+    pulse.scale.setScalar(k*(3.6+7*pt)); pulseM.opacity=0.8*(1-pt);
+    here.position.copy(p0).y+=0.6; const hs=0.024; here.scale.set(hs*here.userData.ar,hs,1);
+    let tip=p0.clone(), dir=new THREE.Vector3(0,0,-1), drawn=false;
+    R.segs.forEach((s,n)=>{const a=P[s.i-1], b=P[s.i], f=clamp01((prog-s.t0)/s.d);
+      if(f<=0){segs[n].visible=false; joints[n].visible=false; return;}
+      const e=b.clone().sub(a).multiplyScalar(f).add(a); drawn=true; dir.subVectors(b,a).normalize();
+      const L=a.distanceTo(e), back=Math.min(L,k*2.2); seg3(segs[n],a,f<1||n===R.segs.length-1?e.clone().addScaledVector(dir,-back):e,k);
+      joints[n].visible=!R.segs[n].up||mUp.opacity>0.99; joints[n].position.copy(a); joints[n].scale.setScalar(k); tip=e;});
+    head.visible=drawn; if(drawn){head.position.copy(tip).addScaledVector(dir,-k*1.6); head.scale.set(k*2.8,k*3.6,k*2.8); head.quaternion.setFromUnitVectors(Y,dir);}
+    R.tip=tip;
+    if(dest){const b=P[P.length-1]; dest.position.copy(b).y+=0.6; dest.scale.set(hs*dest.userData.ar,hs,1);}};
+  // camera + stage while playing
+  let tgt=null, lastNow=0;
+  const view=s=>{const f=ease(clamp01(s-1)); return [-0.62+(0.95+0.62)*f,0.86-0.04*f,34];};
+  window.__rtCtl=function(now){if(!R||R.phase>=3) return false; const dt=Math.min(0.05,now-(lastNow||now)); lastNow=now; const t=now-R.t0;
+    const INTRO=1.9, HOLD=0.5;
+    let s=1;
+    if(R.phase===0){const f=ease(clamp01(t/INTRO)); s=R.s0+(1-R.s0)*f; applyStage(s); cur=from=to=s;
+      const p=wp(R.pts[0]), v=view(1), goal=[v[0],v[1],v[2],p.x,p.y,p.z]; if(R.follow) place(R.cam0.map((x,i)=>x+(goal[i]-x)*f)); tgt=p.clone();
+      if(t>=INTRO+HOLD){R.phase=1; R.td=now;} return true;}
+    if(R.phase===1){prog=now-R.td; const c=R.ex; s=1; if(c){const f=clamp01((prog-c.t0)/c.d); s=1+ease(f); if(f>0&&!R.wh){R.wh=1; moveSnd(2.2);}} 
+      applyStage(s); cur=from=to=s;
+      if(R.tip){const a=1-Math.exp(-dt*3.2); tgt.lerp(R.tip,a);} const v=view(s); if(R.follow) place([v[0],v[1],v[2],tgt.x,tgt.y,tgt.z]);
+      if(prog>=R.total){prog=R.total; R.phase=2; R.te=now; R.c0=currentView(); R.sEnd=s;} return true;}
+    if(R.phase===2){const f=ease(clamp01((now-R.te)/1.6)), P=R.pts.filter(p=>(R.sEnd>1.5)===(p[2]<LG-0.01)||R.sEnd<=1.5).map(wp);
+      const bb=new THREE.Box3().setFromPoints(P), c=bb.getCenter(new THREE.Vector3()), sz=bb.getSize(new THREE.Vector3()), v=view(R.sEnd);
+      const goal=[v[0],v[1]+0.08,Math.max(46,Math.hypot(sz.x,sz.z)*1.6)*(camera.aspect<1?1.45:1),c.x,c.y,c.z]; {const k=goal[2]*0.07; goal[3]-=k*Math.sin(goal[0]); goal[5]-=k*Math.cos(goal[0]);}   /* lift the route clear of the button bar */ let d=goal[0]-R.c0[0]; while(d>Math.PI) d-=2*Math.PI; while(d<-Math.PI) d+=2*Math.PI; goal[0]=R.c0[0]+d;
+      if(R.follow) place(R.c0.map((x,i)=>x+(goal[i]-x)*f));
+      if(f>=1){R.phase=3; const L=Math.round(R.sEnd); cur=from=to=L; setActive(L); window.__select(R.id); document.getElementById('card').classList.remove('show'); if(dest) dest.visible=true; blum(); const cb=R.onEnd; R.onEnd=null; cb&&cb();}
+      return true;}
+    return false;};
+  function play(id,onEnd){if(mode2D) set2D(false); auto=false; setAuto(); camFrom=null; window.__unselect&&window.__unselect();
+    const r=build(id); r.t0=performance.now()/1000; r.s0=stageNow; r.cam0=currentView(); r.follow=true; r.onEnd=onEnd; prog=0; lastNow=0; R=r; document.body.classList.add('routing'); pip();}
+  controls.addEventListener('start',()=>{if(R&&R.phase<3) R.follow=false;});
+  window.__routeClear=()=>{if(rec) return; clear();};
+  // export: the same animation, recorded from the canvas
+  let rec=null; const recB=document.getElementById('rRec'), goB=document.getElementById('rGo'), recI=document.getElementById('recI');
+  function record(id){const cv=renderer.domElement; if(!cv.captureStream||!window.MediaRecorder){alert('Aquest navegador no pot gravar vídeo. Proveu-ho amb Chrome, Edge o Safari actualitzats.'); return;}
+    const types=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm']; const mt=types.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+    const st=cv.captureStream(30); let r; try{r=new MediaRecorder(st,mt?{mimeType:mt,videoBitsPerSecond:10e6}:{});}catch(e){r=new MediaRecorder(st);}
+    const chunks=[]; r.ondataavailable=e=>{if(e.data&&e.data.size) chunks.push(e.data);};
+    const nm=((ROOMS.find(q=>q[0]===id)||[])[2]||id);
+    r.onstop=()=>{const type=r.mimeType||mt||'video/webm', b=new Blob(chunks,{type}), a=document.createElement('a'); a.href=URL.createObjectURL(b);
+      a.download='Recorregut - '+nm+(type.includes('mp4')?'.mp4':'.webm'); document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},4000);
+      rec=null; document.body.classList.remove('recording');};
+    rec=r; document.body.classList.add('recording'); r.start(250); play(id,()=>setTimeout(()=>{try{r.stop();}catch(e){}},1800));}
+  goB.onclick=()=>{if(R&&R.id&&ROUTES[R.id]&&R.phase<3) return; play(goB.dataset.id);};
+  recB.onclick=()=>{if(rec) return; record(recB.dataset.id);};
+  window.__onSelect=id=>{const ok=!!ROUTES[id]; document.getElementById('cRoute').style.display=ok?'flex':'none'; goB.dataset.id=recB.dataset.id=id; if(R&&R.phase>=3&&R.id!==id) clear();};
+  window.__route=play; window.__record=record;
 })();
 // legend + help
 (function(){

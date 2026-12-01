@@ -2089,11 +2089,18 @@ const c=document.createElement('canvas'); c.width=M.w; c.height=M.h; const g=c.g
       [3011.1,1671.85,B],[3011.1,1674.3,B]];
   // basement workshops: the door is the leaf of the corridor glazing next to the solid piers of the pati (~0.6 m from the pier)
   const glB=y=>3012.06+0.0715*(y-1675.9), glB2=y=>3012.79+0.0678*(y-1686.65);
+  const WING=START.concat(EAST);                     // down at the foot of the 6 steps (lower level)
+  const LONG=x=>START.concat([[x,1656.75,0],[x,1657.92,0]]);   // long wing: glass door in the y 1658 wall, tip on its corridor face
   const ROUTES={
-    aula3:START.concat([[2979.05,1656.75,0],[2979.05,1657.92,0]]),
-    aula11:START.concat(EAST,[[3012.15,1674.3,LG],[3010.85,1674.3,LG],[3011.92,1691.2,LG],[3012.75,1691.2,LG]]),
-    taller2:START.concat(EAST,DOWN,[[3011.65,1682.2,B],[glB(1682.2)-0.03,1682.2,B]]),
-    taller3:START.concat(EAST,DOWN,[[3011.95,1687.2,B],[glB2(1687.2)-0.03,1687.2,B]])};
+    fisica:LONG(2964.48), aula1:LONG(2965.845), aula2:LONG(2977.68), aula3:LONG(2979.055), aula4:LONG(2990.88), aula5:LONG(2992.245), aula6:LONG(3004.08), quimica:LONG(3005.445),
+    tecnologia:START.concat([[3013.3,1656.75,0],[3013.3,1654.78,0]]),                       // aula 08: door in its north wall, from the end of the galeria
+    estudi:START.concat([[3013.3,1656.75,0],[3013.3,1659.1,0]]),                            // àgora: open space, the tip on its threshold
+    ciencies:WING.concat([[3012.15,1675.05,LG],[3014.37,1675.05,LG]]),                     // aula 09: door in its west wall
+    aula8:WING.concat([[3012.15,1674.3,LG],[3012.55,1674.3,LG],[3012.55,1675.52,LG]]),     // aula 10: door in the 1675.6 wall
+    aula11:WING.concat([[3012.15,1674.3,LG],[3010.85,1674.3,LG],[3011.92,1691.2,LG],[3012.75,1691.2,LG]]),
+    aula12:WING.concat([[3012.15,1674.3,LG],[3010.85,1674.3,LG],[3012.04,1693.0,LG],[3012.87,1693.0,LG]]),
+    taller2:WING.concat(DOWN,[[3011.65,1682.2,B],[glB(1682.2)-0.03,1682.2,B]]),
+    taller3:WING.concat(DOWN,[[3011.95,1687.2,B],[glB2(1687.2)-0.03,1687.2,B]])};
   const RED=new THREE.Color(0x7c1231).convertSRGBToLinear();
   // v65: two passes: where a wall hides the line it shows in a pale tone (drawn without depth test), the visible part in full red on top
   const PALE=new THREE.Color(0xd9a3b1).convertSRGBToLinear();
@@ -2192,7 +2199,7 @@ const c=document.createElement('canvas'); c.width=M.w; c.height=M.h; const g=c.g
   goB.onclick=()=>{if(R&&R.id&&ROUTES[R.id]&&R.phase<3) return; play(goB.dataset.id);};
   recB.onclick=()=>{if(rec) return; record(recB.dataset.id);};
   window.__onSelect=id=>{const ok=!!ROUTES[id]; document.getElementById('cRoute').style.display=ok?'flex':'none'; goB.dataset.id=recB.dataset.id=id; if(R&&R.phase>=3&&R.id!==id) clear();};
-  window.__route=play; window.__record=record;
+  window.__route=play; window.__record=record; window.__rtPhase=()=>R?R.phase:-1; window.__rtEnd=()=>R?wp(R.pts[R.pts.length-1]):null;
 })();
 // legend + help
 (function(){
